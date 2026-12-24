@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <!-- The sign-in code is in this page's address, so nothing else is loaded and no referrer is sent. -->
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+  <title>Wiqaya sign-in</title>
+  <style>
+    body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #15244A; color: #F0F1EC; font: 18px/1.5 Alegreya, Georgia, serif; }
+    main { max-width: 26rem; padding: 2rem; }
+    svg { display: block; width: 72px; margin-bottom: 1.5rem; fill: #E6C675; }
+    h1 { margin: 0 0 .4rem; font-size: 1.75rem; font-weight: 400; line-height: 1.25; }
+    p { margin: 0; color: #AEBBD3; }
+  </style>
+</head>
+<body>
+  <main>
+    <svg viewBox="-50 -50 100 100" aria-hidden="true">
+      <defs><path id="petal" d="M0 -9.2C13.1 -16.6 13.1 -33.1 0 -46C-13.1 -33.1 -13.1 -16.6 0 -9.2Z"/></defs>
+      <use href="#petal"/><use href="#petal" transform="rotate(45)"/><use href="#petal" transform="rotate(90)"/><use href="#petal" transform="rotate(135)"/>
+      <use href="#petal" transform="rotate(180)"/><use href="#petal" transform="rotate(225)"/><use href="#petal" transform="rotate(270)"/><use href="#petal" transform="rotate(315)"/>
+    </svg>
+    <div role="status">
+      <h1 id="title">Wiqaya sign-in</h1>
+      <p id="text">This page needs JavaScript to finish signing you in.</p>
+    </div>
+  </main>
+  <script>
+    // Quran.com returns here after sign-in. This page passes the code to the Wiqaya app on the same PC,
+    // which listens on 127.0.0.1 at the port named at the start of `state`. The app then sends the
+    // browser back here with #done, #refused or #failed. See app/core/src/signin.rs.
+    // The browser extension uses callback.html instead.
+    const say = (title, text) => {
+      document.getElementById('title').textContent = title
+      document.getElementById('text').textContent = text
+    }
+    const results = {
+      '#done': ['You are signed in', 'You can close this tab and go back to Wiqaya.'],
+      '#refused': ['You are not signed in', 'Quran.com did not give Wiqaya access. To try again, open Settings in Wiqaya and choose Sign in.'],
+      '#failed': ['Sign-in did not finish', 'Open Settings in Wiqaya to see why, then choose Sign in to try again.'],
+    }
+
+    const query = new URLSearchParams(location.search)
+    const state = query.get('state') || ''
+    const port = Number(/^(\d{4,5})\.[\w-]{43}$/.exec(state)?.[1])
+    const pass = new URLSearchParams({ state })
+    for (const name of ['code', 'error']) {
+      if (query.get(name)) pass.set(name, query.get(name))
+    }
+
+    if (results[location.hash]) {
+      say(...results[location.hash])
+    } else if (port >= 1024 && port <= 65535 && (pass.has('code') || pass.has('error'))) {
+      say('Going back to Wiqaya', 'This takes a moment. If nothing happens, check that Wiqaya is still running and sign in again.')
+      // Replacing this address also keeps the code out of the browser's history.
+      location.replace(`http://127.0.0.1:${port}/?${pass}`)
+    } else {
+      say('Start from the app', 'To sign in, open Settings in Wiqaya and choose Sign in.')
+    }
+  </script>
+</body>
+</html>
