@@ -1,945 +1,189 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-look="shiraz">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Wiqaya — وقاية | Your Screen Time, Redeemed</title>
-  <meta name="description" content="A Chrome extension that overlays a Quran verse when you hit your time limit on distracting websites.">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Wiqaya | The Quran opens when you pause</title>
+  <meta name="description" content="A small Windows app that waits until you stop typing, then opens a few ayat to read, hear and reflect on.">
+  <meta name="theme-color" content="#EBC4BC">
+  <meta property="og:title" content="Wiqaya: the Quran opens when you pause">
+  <meta property="og:description" content="A small Windows app that waits until you stop typing, then opens a few ayat to read, hear and reflect on.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://0xnoramiya.github.io/wiqaya/">
+  <meta property="og:image" content="https://0xnoramiya.github.io/wiqaya/preview.png">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="./logo.png" type="image/png">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Inter:wght@400;500;600;700&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
-  <style>
-    :root {
-      --cream-50:   #fdfaf3;
-      --cream-100:  #faf5e9;
-      --cream-200:  #f5ecd9;
-      --cream-300:  #ede0c0;
-      --border:     #ede4d0;
-      --border-strong: #d8c9a6;
-
-      --ink-900:    #1a1410;
-      --ink-800:    #2d2419;
-      --ink-700:    #3d3326;
-      --ink-500:    #6e6151;
-      --ink-400:    #8a7e69;
-      --ink-300:    #b3a78f;
-
-      --gold-300:   #e2c98a;
-      --gold-500:   #b88f3a;
-      --gold-600:   #9a7424;
-      --gold-700:   #7a5a16;
-      --gold-soft:  #f4e9cb;
-
-      --teal-500:   #2c7a7a;
-      --teal-600:   #235e5e;
-      --teal-soft:  #d9eaea;
-
-      --shadow-sm:  0 1px 2px rgba(60, 45, 20, 0.04);
-      --shadow-md:  0 4px 16px rgba(60, 45, 20, 0.06), 0 1px 3px rgba(60, 45, 20, 0.04);
-      --shadow-lg:  0 12px 40px rgba(60, 45, 20, 0.08), 0 2px 6px rgba(60, 45, 20, 0.04);
-    }
-
-    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
-    html { scroll-behavior: smooth; }
-
-    body {
-      background: var(--cream-50);
-      color: var(--ink-800);
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
-      font-size: 17px;
-      line-height: 1.65;
-      -webkit-font-smoothing: antialiased;
-      -moz-osx-font-smoothing: grayscale;
-      letter-spacing: -0.005em;
-    }
-
-    /* Soft warm gradient at top of page */
-    body::before {
-      content: '';
-      position: fixed; inset: 0; pointer-events: none; z-index: 0;
-      background:
-        radial-gradient(80% 50% at 50% 0%, rgba(184, 143, 58, 0.08) 0%, transparent 60%),
-        radial-gradient(60% 40% at 100% 100%, rgba(44, 122, 122, 0.05) 0%, transparent 70%);
-    }
-
-    .container {
-      position: relative; z-index: 1;
-      max-width: 1080px;
-      margin: 0 auto;
-      padding: 0 28px;
-    }
-
-    /* ============== Reusable ============== */
-    .eyebrow {
-      display: inline-flex;
-      align-items: center;
-      gap: 10px;
-      font-family: 'Inter', sans-serif;
-      font-size: 12px;
-      font-weight: 600;
-      letter-spacing: 0.18em;
-      text-transform: uppercase;
-      color: var(--gold-600);
-    }
-    .eyebrow::before {
-      content: '';
-      width: 28px; height: 1px;
-      background: var(--gold-500);
-    }
-    .section-title {
-      font-family: 'Cormorant Garamond', serif;
-      font-weight: 500;
-      font-size: clamp(34px, 4.5vw, 44px);
-      line-height: 1.15;
-      color: var(--ink-900);
-      letter-spacing: -0.005em;
-      margin-top: 16px;
-    }
-    .section-subtitle {
-      font-family: 'Cormorant Garamond', serif;
-      font-style: italic;
-      font-size: 19px;
-      color: var(--ink-500);
-      margin-top: 12px;
-      max-width: 620px;
-      line-height: 1.5;
-    }
-    .section-head { margin-bottom: 56px; }
-
-    section { padding: 96px 0; }
-
-    /* ============== HERO ============== */
-    .hero {
-      padding: 88px 0 96px;
-      text-align: center;
-      position: relative;
-    }
-
-    .hero-mark {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      width: 72px; height: 72px;
-      border-radius: 50%;
-      background: linear-gradient(160deg, var(--cream-100), var(--cream-200));
-      box-shadow: var(--shadow-md), 0 0 0 1px var(--border) inset;
-      margin-bottom: 36px;
-    }
-    .hero-mark img {
-      width: 44px; height: 44px;
-      filter: sepia(0.1);
-    }
-
-    .hero-arabic {
-      font-family: 'Amiri', serif;
-      font-weight: 400;
-      color: var(--gold-600);
-      font-size: clamp(86px, 14vw, 144px);
-      line-height: 1.05;
-      letter-spacing: 0.02em;
-      text-shadow: 0 1px 0 rgba(255, 255, 255, 0.5);
-      margin-bottom: 4px;
-    }
-
-    .hero-divider {
-      display: inline-flex;
-      align-items: center;
-      gap: 14px;
-      margin: 18px auto 28px;
-      color: var(--gold-500);
-    }
-    .hero-divider .line {
-      display: block;
-      width: 56px; height: 1px;
-      background: linear-gradient(90deg, transparent, var(--gold-500));
-    }
-    .hero-divider .line.right {
-      background: linear-gradient(90deg, var(--gold-500), transparent);
-    }
-    .hero-divider svg { display: block; }
-
-    .hero-title {
-      font-family: 'Cormorant Garamond', serif;
-      font-weight: 500;
-      font-size: clamp(46px, 6vw, 68px);
-      letter-spacing: 0.18em;
-      text-transform: uppercase;
-      color: var(--ink-900);
-      line-height: 1;
-      padding-left: 0.18em;
-    }
-    .hero-tagline {
-      font-family: 'Cormorant Garamond', serif;
-      font-style: italic;
-      font-weight: 400;
-      font-size: 24px;
-      color: var(--gold-700);
-      margin-top: 14px;
-      letter-spacing: 0.005em;
-    }
-    .hero-description {
-      max-width: 580px;
-      margin: 28px auto 36px;
-      color: var(--ink-700);
-      font-size: 18px;
-      line-height: 1.7;
-    }
-
-    .hero-actions {
-      display: inline-flex;
-      align-items: center;
-      gap: 14px;
-      flex-wrap: wrap;
-      justify-content: center;
-    }
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 13px 24px;
-      border-radius: 999px;
-      font-size: 15px;
-      font-weight: 500;
-      letter-spacing: -0.005em;
-      text-decoration: none;
-      transition: transform 200ms ease, box-shadow 200ms ease, background 200ms ease, color 200ms ease;
-      cursor: pointer;
-      border: 1px solid transparent;
-    }
-    .btn-primary {
-      background: var(--ink-900);
-      color: var(--cream-50);
-      box-shadow: var(--shadow-md);
-    }
-    .btn-primary:hover {
-      background: var(--ink-800);
-      transform: translateY(-1px);
-      box-shadow: var(--shadow-lg);
-    }
-    .btn-secondary {
-      background: transparent;
-      color: var(--ink-800);
-      border-color: var(--border-strong);
-    }
-    .btn-secondary:hover {
-      background: var(--cream-100);
-      border-color: var(--gold-500);
-      color: var(--ink-900);
-    }
-    .btn svg { width: 16px; height: 16px; }
-
-    .hero-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      margin-top: 36px;
-      padding: 7px 16px;
-      background: var(--cream-100);
-      border: 1px solid var(--border);
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 500;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-      color: var(--ink-500);
-    }
-    .hero-badge .dot {
-      width: 6px; height: 6px;
-      border-radius: 50%;
-      background: var(--gold-500);
-    }
-
-    /* ============== I. HOW IT WORKS ============== */
-    .how-grid {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 20px;
-    }
-    .how-card {
-      position: relative;
-      background: var(--cream-50);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 32px 24px 28px;
-      transition: transform 200ms ease, box-shadow 200ms ease, border-color 200ms ease;
-    }
-    .how-card:hover {
-      transform: translateY(-2px);
-      box-shadow: var(--shadow-md);
-      border-color: var(--border-strong);
-    }
-    .how-num {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      width: 36px; height: 36px;
-      border-radius: 50%;
-      background: var(--gold-soft);
-      color: var(--gold-700);
-      font-family: 'Cormorant Garamond', serif;
-      font-weight: 600;
-      font-size: 18px;
-      margin-bottom: 18px;
-    }
-    .how-title {
-      font-family: 'Cormorant Garamond', serif;
-      font-weight: 600;
-      font-size: 22px;
-      color: var(--ink-900);
-      margin-bottom: 8px;
-      letter-spacing: -0.005em;
-    }
-    .how-desc {
-      font-size: 15px;
-      line-height: 1.6;
-      color: var(--ink-500);
-    }
-    @media (max-width: 920px) { .how-grid { grid-template-columns: repeat(2, 1fr); } }
-    @media (max-width: 520px) { .how-grid { grid-template-columns: 1fr; } }
-
-    /* ============== II. FEATURES ============== */
-    .features-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 20px;
-    }
-    .feature-card {
-      background: var(--cream-50);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 28px 24px;
-      transition: transform 200ms ease, box-shadow 200ms ease, border-color 200ms ease;
-    }
-    .feature-card:hover {
-      transform: translateY(-2px);
-      box-shadow: var(--shadow-md);
-      border-color: var(--border-strong);
-    }
-    .feature-icon {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      width: 42px; height: 42px;
-      border-radius: 11px;
-      background: linear-gradient(160deg, var(--cream-100), var(--cream-200));
-      border: 1px solid var(--border);
-      color: var(--gold-600);
-      margin-bottom: 16px;
-    }
-    .feature-icon svg { width: 22px; height: 22px; }
-    .feature-card.accent .feature-icon {
-      background: linear-gradient(160deg, var(--teal-soft), #c9dfdf);
-      color: var(--teal-600);
-      border-color: #b9d3d3;
-    }
-    .feature-title {
-      font-family: 'Cormorant Garamond', serif;
-      font-weight: 600;
-      font-size: 20px;
-      color: var(--ink-900);
-      margin-bottom: 6px;
-      letter-spacing: -0.005em;
-    }
-    .feature-desc {
-      font-size: 14.5px;
-      line-height: 1.6;
-      color: var(--ink-500);
-    }
-    @media (max-width: 920px) { .features-grid { grid-template-columns: repeat(2, 1fr); } }
-    @media (max-width: 520px) { .features-grid { grid-template-columns: 1fr; } }
-
-    /* ============== III. API ============== */
-    .api-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 20px;
-    }
-    .api-card {
-      background: var(--cream-50);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 32px;
-    }
-    .api-card.gold { background: linear-gradient(160deg, #fefaf0, var(--cream-50)); }
-    .api-card.teal { background: linear-gradient(160deg, #f4faf9, var(--cream-50)); }
-    .api-card-head { margin-bottom: 22px; }
-    .api-name {
-      font-family: 'Cormorant Garamond', serif;
-      font-weight: 600;
-      font-size: 22px;
-      color: var(--ink-900);
-      letter-spacing: -0.005em;
-    }
-    .api-name .dim { color: var(--ink-300); font-weight: 400; }
-    .api-sub {
-      font-size: 13.5px;
-      color: var(--ink-500);
-      margin-top: 4px;
-    }
-    .api-list { list-style: none; }
-    .api-list li {
-      display: grid;
-      grid-template-columns: 56px 1fr;
-      align-items: center;
-      gap: 12px;
-      padding: 10px 0;
-      border-top: 1px solid var(--border);
-      font-size: 14px;
-    }
-    .api-list li:first-child { border-top: 1px solid var(--border); padding-top: 10px; }
-    .method {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      padding: 3px 8px;
-      border-radius: 5px;
-      font-family: 'Inter', sans-serif;
-      font-size: 10.5px;
-      font-weight: 700;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-    }
-    .m-get  { color: var(--teal-600); background: var(--teal-soft); }
-    .m-post { color: var(--gold-700); background: var(--gold-soft); }
-    .m-del  { color: #a13b2a; background: #f5dcd6; }
-    .api-path {
-      font-family: 'Inter', sans-serif;
-      font-size: 13.5px;
-      color: var(--ink-700);
-      letter-spacing: -0.01em;
-      word-break: break-all;
-    }
-    @media (max-width: 720px) { .api-grid { grid-template-columns: 1fr; } }
-
-    /* ============== IV. TECH ============== */
-    .tech-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 16px;
-    }
-    .tech-card {
-      background: var(--cream-50);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 20px 22px;
-    }
-    .tech-label {
-      font-size: 11px;
-      font-weight: 600;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-      color: var(--gold-600);
-      margin-bottom: 6px;
-    }
-    .tech-value {
-      font-family: 'Cormorant Garamond', serif;
-      font-weight: 500;
-      font-size: 19px;
-      color: var(--ink-900);
-      letter-spacing: -0.005em;
-    }
-    @media (max-width: 720px) { .tech-grid { grid-template-columns: repeat(2, 1fr); } }
-    @media (max-width: 460px) { .tech-grid { grid-template-columns: 1fr; } }
-
-    /* ============== V. INSTALL ============== */
-    .install-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 20px;
-    }
-    .install-card {
-      background: var(--cream-50);
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 36px 32px;
-      position: relative;
-    }
-    .install-card.featured {
-      background: linear-gradient(180deg, #fefaf0, var(--cream-50));
-      border-color: var(--gold-300);
-      box-shadow: var(--shadow-md);
-    }
-    .install-tag {
-      display: inline-flex;
-      align-items: center;
-      padding: 4px 10px;
-      border-radius: 999px;
-      background: var(--ink-900);
-      color: var(--cream-50);
-      font-size: 11px;
-      font-weight: 600;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      margin-bottom: 14px;
-    }
-    .install-card-title {
-      font-family: 'Cormorant Garamond', serif;
-      font-weight: 600;
-      font-size: 24px;
-      color: var(--ink-900);
-      letter-spacing: -0.005em;
-      margin-bottom: 4px;
-    }
-    .install-card-sub {
-      font-size: 14px;
-      color: var(--ink-500);
-      margin-bottom: 24px;
-    }
-    .install-steps {
-      list-style: none;
-      counter-reset: step;
-    }
-    .install-steps li {
-      counter-increment: step;
-      position: relative;
-      padding: 8px 0 8px 36px;
-      font-size: 14.5px;
-      line-height: 1.55;
-      color: var(--ink-700);
-    }
-    .install-steps li::before {
-      content: counter(step);
-      position: absolute;
-      left: 0; top: 8px;
-      width: 24px; height: 24px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      border-radius: 50%;
-      background: var(--cream-200);
-      color: var(--gold-700);
-      font-size: 12px;
-      font-weight: 600;
-      font-variant-numeric: tabular-nums;
-    }
-    .install-card.featured .install-steps li::before {
-      background: var(--gold-soft);
-      color: var(--gold-700);
-    }
-    .install-steps code, .install-steps strong {
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 13px;
-      background: var(--cream-200);
-      padding: 1px 7px;
-      border-radius: 4px;
-      color: var(--ink-900);
-      border: 1px solid var(--border);
-    }
-    .install-steps strong { font-weight: 600; }
-    @media (max-width: 720px) { .install-grid { grid-template-columns: 1fr; } }
-
-    /* ============== Footer ============== */
-    footer {
-      position: relative;
-      z-index: 1;
-      border-top: 1px solid var(--border);
-      padding: 56px 0 36px;
-      text-align: center;
-      background: var(--cream-100);
-    }
-    footer .verse-mark {
-      font-family: 'Amiri', serif;
-      font-size: 32px;
-      color: var(--gold-600);
-      line-height: 1;
-      margin-bottom: 16px;
-    }
-    footer .verse-text {
-      font-family: 'Cormorant Garamond', serif;
-      font-style: italic;
-      font-size: 17px;
-      color: var(--ink-700);
-      max-width: 540px;
-      margin: 0 auto 28px;
-      line-height: 1.5;
-    }
-    footer .verse-text .ref { color: var(--gold-700); font-style: normal; }
-    footer .links {
-      font-size: 14px;
-      color: var(--ink-500);
-    }
-    footer .links a {
-      color: var(--ink-700);
-      text-decoration: none;
-      padding: 0 12px;
-      transition: color 200ms ease;
-    }
-    footer .links a:hover { color: var(--gold-600); }
-    footer .links .sep { color: var(--ink-300); }
-    footer .copyright {
-      margin-top: 24px;
-      font-size: 12px;
-      color: var(--ink-400);
-      letter-spacing: 0.04em;
-    }
-
-    /* ============== Demo video frame ============== */
-    .video-frame {
-      position: relative;
-      max-width: 920px;
-      margin: 0 auto;
-      aspect-ratio: 16 / 9;
-      background: var(--cream-50);
-      border: 1px solid var(--border-strong);
-      border-radius: 18px;
-      overflow: hidden;
-      box-shadow: var(--shadow-lg);
-    }
-    .video-frame iframe {
-      width: 100%;
-      height: 100%;
-      display: block;
-      border: 0;
-    }
-
-    /* ============== Page-load reveal ============== */
-    @media (prefers-reduced-motion: no-preference) {
-      .reveal {
-        opacity: 0;
-        transform: translateY(8px);
-        animation: rise 700ms cubic-bezier(.2,.7,.2,1) forwards;
-      }
-      .reveal.d1 { animation-delay: 60ms; }
-      .reveal.d2 { animation-delay: 180ms; }
-      .reveal.d3 { animation-delay: 320ms; }
-      .reveal.d4 { animation-delay: 460ms; }
-      @keyframes rise {
-        to { opacity: 1; transform: translateY(0); }
-      }
-    }
-  </style>
+  <link rel="preload" href="./fonts/alegreya.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preconnect" href="https://api.quran.com" crossorigin>
+  <link rel="stylesheet" href="./style.css">
+  <script src="./island.js" defer></script>
 </head>
 <body>
 
-  <!-- ============== HERO ============== -->
-  <section class="hero">
-    <div class="container">
-      <div class="hero-mark reveal">
-        <img src="./logo.png" alt="">
-      </div>
+<header class="row hero">
+  <div class="say">
+    <p class="name"><span data-rosette="8" data-lit="1"></span>Wiqaya <span lang="ar" dir="rtl">وقاية</span></p>
+    <h1>The Quran opens when you pause</h1>
+    <p class="lead">Wiqaya is a small Windows app at the top edge of your screen. After the time you choose, it waits until you stop typing. Then it opens a few ayat to read, hear and reflect on.</p>
+    <p class="get">
+      <a class="button" href="https://github.com/0xNoramiya/wiqaya/releases/download/app-v0.1.0/wiqaya-windows.zip">Download for Windows</a>
+      <a href="https://github.com/0xNoramiya/wiqaya">Source code</a>
+    </p>
+    <p class="note">Free, 2 MB, and no account needed.</p>
+  </div>
 
-      <div class="hero-arabic reveal d1" aria-label="Wiqaya in Arabic">وقاية</div>
-
-      <div class="hero-divider reveal d2">
-        <span class="line"></span>
-        <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true">
-          <g fill="currentColor">
-            <circle cx="10" cy="10" r="1.6"/>
-            <path d="M10 3 C 11.3 5.5, 11.3 7.5, 10 9 C 8.7 7.5, 8.7 5.5, 10 3 Z" opacity="0.85"/>
-            <path d="M10 17 C 11.3 14.5, 11.3 12.5, 10 11 C 8.7 12.5, 8.7 14.5, 10 17 Z" opacity="0.85"/>
-            <path d="M3 10 C 5.5 11.3, 7.5 11.3, 9 10 C 7.5 8.7, 5.5 8.7, 3 10 Z" opacity="0.85"/>
-            <path d="M17 10 C 14.5 11.3, 12.5 11.3, 11 10 C 12.5 8.7, 14.5 8.7, 17 10 Z" opacity="0.85"/>
-          </g>
-        </svg>
-        <span class="line right"></span>
-      </div>
-
-      <h1 class="hero-title reveal d2">Wiqaya</h1>
-      <p class="hero-tagline reveal d3">Your screen time, redeemed.</p>
-
-      <p class="hero-description reveal d3">A small Chrome extension that watches the time you spend on the sites you cannot put down — and, when the hour you set has passed, opens a single verse of the Qur’ān before letting you continue.</p>
-
-      <div class="hero-actions reveal d4">
-        <a href="https://github.com/0xNoramiya/wiqaya/releases/latest" class="btn btn-primary">
-          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M8 1v10M3 6l5 5 5-5M2 14h12"/>
-          </svg>
-          Install Extension
-        </a>
-        <a href="#watch" class="btn btn-secondary">
-          <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
-            <path d="M4 3 v10 l9 -5 z"/>
-          </svg>
-          Watch demo
-        </a>
-        <a href="https://github.com/0xNoramiya/wiqaya" class="btn btn-secondary" target="_blank" rel="noopener">
-          <svg viewBox="0 0 16 16" fill="currentColor"><path d="M8 0a8 8 0 0 0-2.53 15.59c.4.07.55-.17.55-.38v-1.34c-2.22.48-2.7-1.07-2.7-1.07-.36-.92-.89-1.17-.89-1.17-.73-.5.05-.49.05-.49.81.06 1.23.83 1.23.83.72 1.22 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.01.08-2.11 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.03 2.2-.82 2.2-.82.44 1.1.16 1.91.08 2.11.51.56.82 1.28.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.74.54 1.49v2.21c0 .21.14.46.55.38A8 8 0 0 0 8 0z"/></svg>
-          GitHub
-        </a>
-      </div>
-
-      <div class="hero-badge reveal d4">
-        <span class="dot"></span>
-        Quran Foundation Hackathon · 2026
-      </div>
+  <div class="stage" id="stage" role="img" aria-label="A demonstration of the app. Someone types in a document while the island at the top of the screen counts. When they pause, it opens Surah Ad-Duhaa. The words light up as they are recited, a word shows its meaning, and a short reflection is written and saved. Then the island folds away.">
+    <div class="doc" aria-hidden="true">
+      <p class="doc-title">Notes for Monday</p>
+      <p>The room is booked until Thursday. Dina is bringing the projector.</p>
+      <p>The report is two pages shorter than last year, which nobody has complained about.</p>
+      <p class="doc-line"><span id="typed"></span><i class="caret"></i></p>
     </div>
-  </section>
-
-  <!-- ============== Demo video ============== -->
-  <section id="watch" style="background: var(--cream-100); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); padding: 80px 0;">
-    <div class="container">
-      <div class="section-head" style="text-align: center; margin-bottom: 40px;">
-        <span class="eyebrow">Demo &middot; 2:45</span>
-        <h2 class="section-title">See it in action</h2>
-        <p class="section-subtitle" style="margin-left: auto; margin-right: auto;">A short narrated walkthrough — the problem, the idea, and the verse experience.</p>
-      </div>
-      <div class="video-frame">
-        <iframe
-          src="https://www.youtube-nocookie.com/embed/lHm1ml_M68I?rel=0"
-          title="Wiqaya — demo video"
-          frameborder="0"
-          allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-          allowfullscreen
-          loading="lazy"></iframe>
-      </div>
-    </div>
-  </section>
-
-  <!-- ============== I. HOW IT WORKS ============== -->
-  <section id="how">
-    <div class="container">
-      <div class="section-head">
-        <span class="eyebrow">I &nbsp;·&nbsp; The Method</span>
-        <h2 class="section-title">How it works</h2>
-        <p class="section-subtitle">Four small movements, repeated patiently — the rest is up to you.</p>
-      </div>
-
-      <div class="how-grid">
-        <article class="how-card">
-          <div class="how-num">1</div>
-          <h3 class="how-title">Add the sites</h3>
-          <p class="how-desc">Name the places you keep returning to without intending to — Twitter, Reddit, YouTube, or any other.</p>
-        </article>
-        <article class="how-card">
-          <div class="how-num">2</div>
-          <h3 class="how-title">Set a limit</h3>
-          <p class="how-desc">Choose a number of minutes that feels honest. A single global limit, or a different one per site.</p>
-        </article>
-        <article class="how-card">
-          <div class="how-num">3</div>
-          <h3 class="how-title">Browse, while it counts</h3>
-          <p class="how-desc">A small badge on the toolbar tracks the time. When you change tabs or step away, it pauses.</p>
-        </article>
-        <article class="how-card">
-          <div class="how-num">4</div>
-          <h3 class="how-title">Pause, and read</h3>
-          <p class="how-desc">When the limit is met, a verse opens over the page. Read it, listen to it, and carry on.</p>
-        </article>
-      </div>
-    </div>
-  </section>
-
-  <!-- ============== II. FEATURES ============== -->
-  <section id="features" style="background: var(--cream-100); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);">
-    <div class="container">
-      <div class="section-head">
-        <span class="eyebrow">II &nbsp;·&nbsp; Features</span>
-        <h2 class="section-title">Designed for contemplation</h2>
-        <p class="section-subtitle">Every detail is small, restrained, and chosen with intention.</p>
-      </div>
-
-      <div class="features-grid">
-        <article class="feature-card">
-          <div class="feature-icon">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
-            </svg>
+    <div class="hang" aria-hidden="true">
+      <div class="island" id="film" data-look="kairouan">
+        <div class="skin"></div>
+        <div class="clip">
+          <div class="lay" id="l-run"><div class="rest"><span data-rosette="8" id="r-run"></span><span id="run-label">1 min</span></div></div>
+          <div class="lay" id="l-due"><div class="rest due"><span data-rosette="8" data-lit="1"></span><span>Ad-Duhaa, ayah 1 to 5</span></div></div>
+          <div class="lay" id="l-peek"><div class="peek"><span data-rosette="8" data-lit="1" id="r-peek"></span><div><b>Time for the Quran</b><small>Ad-Duhaa, ayah 1 to 5</small></div></div></div>
+          <div class="lay wide" id="l-read">
+            <div class="top"><b>Ad-Duhaa, ayah 1 to 5</b><span>In 10 minutes</span><span>Skip</span></div>
+            <p class="bismillah" lang="ar" dir="rtl" id="bismillah"></p>
+            <p class="ayat" lang="ar" dir="rtl" id="ayat"></p>
+            <ol class="translation" id="translation"></ol>
+            <p class="small indent">M.A.S. Abdel Haleem, English. Press a word for its meaning, from Quran.com.</p>
+            <div class="foot"><span class="b quiet" id="listen"><i class="play"></i><em>Listen</em></span><span class="b quiet">Tafsir</span><span class="b primary" id="b-reflect">Reflect</span></div>
+            <div class="bubble" id="bubble"><b></b><small></small></div>
           </div>
-          <h3 class="feature-title">Arabic in Uthmani Script</h3>
-          <p class="feature-desc">Set in Amiri, full-width, the verse is the page. The translation arrives only when you ask for it.</p>
-        </article>
-
-        <article class="feature-card accent">
-          <div class="feature-icon">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-              <circle cx="12" cy="12" r="3"/><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/>
-            </svg>
+          <div class="lay wide" id="l-reflect">
+            <div class="top"><b>Ad-Duhaa, ayah 1 to 5</b><span>In 10 minutes</span><span>Skip</span></div>
+            <p class="quote" id="quote"></p>
+            <p class="heading">What stood out to you?</p>
+            <div class="write"><span id="written"></span><i class="caret"></i></div>
+            <div class="foot"><span class="b quiet">Back to the ayat</span><span class="b primary" id="b-save">Save reflection</span></div>
           </div>
-          <h3 class="feature-title">Reveal Translation</h3>
-          <p class="feature-desc">English first hidden behind a small gesture, so the eye reads the Arabic before the mind reaches for meaning.</p>
-        </article>
-
-        <article class="feature-card">
-          <div class="feature-icon">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1v-7h3v5zM3 19a2 2 0 0 0 2 2h1v-7H3v5z"/>
-            </svg>
+          <div class="lay wide" id="l-done">
+            <p class="heading first">Saved on this PC</p>
+            <p class="soft">Next time: Ad-Duhaa, ayah 6 to 11, in 45 minutes at the screen.</p>
+            <div class="foot"><span class="b quiet">Open journal</span><span class="b primary">Close</span></div>
           </div>
-          <h3 class="feature-title">Audio Recitation</h3>
-          <p class="feature-desc">A quiet audio plate with waveform; choose between five reciters, or set the verse to play automatically.</p>
-        </article>
-
-        <article class="feature-card">
-          <div class="feature-icon">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/>
-            </svg>
-          </div>
-          <h3 class="feature-title">Bookmarks</h3>
-          <p class="feature-desc">Save verses you wish to return to. They're kept under <em>Saved</em>, away from the rush of the day.</p>
-        </article>
-
-        <article class="feature-card accent">
-          <div class="feature-icon">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M3 3v18h18"/><path d="M7 14l4-4 4 4 5-5"/>
-            </svg>
-          </div>
-          <h3 class="feature-title">Live Dashboard</h3>
-          <p class="feature-desc">Today's verses, time per site, and your streak — three numbers, nothing more.</p>
-        </article>
-
-        <article class="feature-card">
-          <div class="feature-icon">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
-            </svg>
-          </div>
-          <h3 class="feature-title">Light & Dark Themes</h3>
-          <p class="feature-desc">A warm, paper-like light mode for the day; a hushed dark mode for the night.</p>
-        </article>
-
-        <article class="feature-card">
-          <div class="feature-icon">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M12 2s4 5 4 9a4 4 0 0 1-8 0c0-4 4-9 4-9z"/>
-            </svg>
-          </div>
-          <h3 class="feature-title">Reading Streaks</h3>
-          <p class="feature-desc">A gentle counter of days kept. Not a leaderboard — only a record of your own consistency.</p>
-        </article>
-
-        <article class="feature-card">
-          <div class="feature-icon">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-              <rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>
-            </svg>
-          </div>
-          <h3 class="feature-title">Engagement Gating</h3>
-          <p class="feature-desc">"Continue Browsing" waits, by design, until you have actually engaged with the verse. No reflex dismissal.</p>
-        </article>
-
-        <article class="feature-card accent">
-          <div class="feature-icon">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
-            </svg>
-          </div>
-          <h3 class="feature-title">Local-First Privacy</h3>
-          <p class="feature-desc">Your watchlist and time data never leave your browser. Only the verse APIs and your account are touched.</p>
-        </article>
-      </div>
-    </div>
-  </section>
-
-  <!-- ============== III. API ============== -->
-  <section id="api">
-    <div class="container">
-      <div class="section-head">
-        <span class="eyebrow">III &nbsp;·&nbsp; Provenance</span>
-        <h2 class="section-title">Powered by trusted sources</h2>
-        <p class="section-subtitle">All Qur'ānic content arrives in real time from the Quran Foundation.</p>
-      </div>
-
-      <div class="api-grid">
-        <div class="api-card teal">
-          <div class="api-card-head">
-            <div class="api-name">Content API <span class="dim">· v4</span></div>
-            <div class="api-sub">Public; client-credentials grant.</div>
-          </div>
-          <ul class="api-list">
-            <li><span class="method m-get">Get</span><span class="api-path">/api/v4/verses/random</span></li>
-            <li><span class="method m-get">Get</span><span class="api-path">/api/v4/quran/translations/{id}</span></li>
-            <li><span class="method m-get">Get</span><span class="api-path">/api/v4/recitations/{id}/by_ayah/{key}</span></li>
-            <li><span class="method m-get">Get</span><span class="api-path">/api/v4/chapters</span></li>
-          </ul>
-        </div>
-        <div class="api-card gold">
-          <div class="api-card-head">
-            <div class="api-name">User API <span class="dim">· v1</span></div>
-            <div class="api-sub">OAuth 2.0 — Authorization Code with PKCE.</div>
-          </div>
-          <ul class="api-list">
-            <li><span class="method m-post">Post</span><span class="api-path">/auth/v1/bookmarks</span></li>
-            <li><span class="method m-get">Get</span><span class="api-path">/auth/v1/bookmarks</span></li>
-            <li><span class="method m-post">Post</span><span class="api-path">/auth/v1/reading-sessions</span></li>
-            <li><span class="method m-get">Get</span><span class="api-path">/auth/v1/streaks</span></li>
-          </ul>
         </div>
       </div>
+      <div class="touch" id="touch"></div>
     </div>
-  </section>
+  </div>
 
-  <!-- ============== IV. TECH ============== -->
-  <section id="tech" style="background: var(--cream-100); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);">
-    <div class="container">
-      <div class="section-head">
-        <span class="eyebrow">IV &nbsp;·&nbsp; Built with</span>
-        <h2 class="section-title">Modern web technologies</h2>
-        <p class="section-subtitle">A small, sturdy stack — chosen for clarity and longevity.</p>
-      </div>
+  <div class="story">
+    <ol id="steps">
+      <li><button type="button">It counts while you work.</button></li>
+      <li><button type="button">Time is up, but you are typing. It waits.</button></li>
+      <li><button type="button">You pause, and it opens. Words light up as they are recited.</button></li>
+      <li><button type="button">Press a word for its meaning.</button></li>
+      <li><button type="button">Write what stood out. It stays on your PC.</button></li>
+    </ol>
+    <p class="controls">
+      <button type="button" id="hold">Stop the demo</button>
+      <button type="button" id="hear">Hear the recitation</button>
+    </p>
+  </div>
+</header>
 
-      <div class="tech-grid">
-        <div class="tech-card"><div class="tech-label">Extension</div><div class="tech-value">Chrome Manifest V3</div></div>
-        <div class="tech-card"><div class="tech-label">Frontend</div><div class="tech-value">React 18 + TypeScript</div></div>
-        <div class="tech-card"><div class="tech-label">Styling</div><div class="tech-value">Tailwind CSS v4</div></div>
-        <div class="tech-card"><div class="tech-label">Build</div><div class="tech-value">Vite 6 + @crxjs</div></div>
-        <div class="tech-card"><div class="tech-label">Auth</div><div class="tech-value">OAuth 2.0 + PKCE</div></div>
-        <div class="tech-card"><div class="tech-label">Overlay</div><div class="tech-value">Shadow DOM (isolated)</div></div>
-        <div class="tech-card"><div class="tech-label">Content API</div><div class="tech-value">Quran Foundation v4</div></div>
-        <div class="tech-card"><div class="tech-label">User API</div><div class="tech-value">Quran Foundation v1</div></div>
-        <div class="tech-card"><div class="tech-label">Fonts</div><div class="tech-value">Amiri + Cormorant + Inter</div></div>
-      </div>
+<main>
+  <section class="edge row" id="memorise">
+    <div class="say">
+      <h2>Learn an ayah by heart</h2>
+      <p>The same ayah comes back at each break with a few more words covered. When you can recite all of it, it returns the next day, and then after longer and longer gaps, so you keep it.</p>
+      <p>This one works. Press a covered word to check it, or press “I knew it”.</p>
     </div>
-  </section>
-
-  <!-- ============== V. INSTALL ============== -->
-  <section id="install">
-    <div class="container">
-      <div class="section-head">
-        <span class="eyebrow">V &nbsp;·&nbsp; To Begin</span>
-        <h2 class="section-title">Install Wiqaya</h2>
-        <p class="section-subtitle">Two paths in — one for trying it now, one for changing the source.</p>
-      </div>
-
-      <div class="install-grid">
-        <div class="install-card featured">
-          <div class="install-tag">For everyone</div>
-          <h3 class="install-card-title">From release</h3>
-          <p class="install-card-sub">No build step. Pre-built bundle, ready to load.</p>
-          <ol class="install-steps">
-            <li>Download <code>wiqaya-extension.zip</code> from the <a href="https://github.com/0xNoramiya/wiqaya/releases/latest">latest release</a>.</li>
-            <li>Unzip the file to any folder.</li>
-            <li>Open <code>chrome://extensions</code> and enable <strong>Developer mode</strong>.</li>
-            <li>Click <strong>Load unpacked</strong> and select the unzipped folder.</li>
-            <li>Pin Wiqaya to the toolbar — click the icon to begin.</li>
-          </ol>
-        </div>
-
-        <div class="install-card">
-          <div class="install-tag" style="background: var(--cream-300); color: var(--ink-800);">For developers</div>
-          <h3 class="install-card-title">From source</h3>
-          <p class="install-card-sub">Build it yourself, with your own credentials.</p>
-          <ol class="install-steps">
-            <li>Clone: <code>git clone https://github.com/0xNoramiya/wiqaya.git</code></li>
-            <li>Install: <code>cd wiqaya &amp;&amp; npm install</code></li>
-            <li>Create <code>.env</code> with your Quran Foundation credentials.</li>
-            <li>Build: <code>npm run build</code></li>
-            <li>Load <code>dist/</code> as an unpacked extension at <code>chrome://extensions</code>.</li>
-          </ol>
-        </div>
+    <div class="hang">
+      <div class="island still wide" data-look="iznik" id="learn">
+        <div class="skin"></div>
+        <div class="top"><b>Ar-Ra’d, ayah 28</b></div>
+        <p class="guide"><span data-rosette="8" id="r-learn"></span><span id="guide" aria-live="polite"></span></p>
+        <p class="ayat big" lang="ar" dir="rtl" id="learn-ayah"></p>
+        <ol class="translation" id="learn-translation"></ol>
+        <p class="small indent">M.A.S. Abdel Haleem, English.</p>
+        <div class="foot"><button type="button" class="b quiet" id="not-yet">Not yet</button><button type="button" class="b primary" id="knew">I knew it</button></div>
       </div>
     </div>
   </section>
 
-  <!-- ============== Footer ============== -->
-  <footer>
-    <div class="container">
-      <div class="verse-mark" aria-hidden="true">۝</div>
-      <p class="verse-text">"And remind, for the reminder benefits the believers." <span class="ref">— Qur'ān 51:55</span></p>
-      <p class="links">
-        <a href="./privacy.html">Privacy</a>
-        <span class="sep">·</span>
-        <a href="./terms.html">Terms</a>
-        <span class="sep">·</span>
-        <a href="https://quran.foundation" target="_blank" rel="noopener">Quran Foundation</a>
-        <span class="sep">·</span>
-        <a href="https://github.com/0xNoramiya/wiqaya" target="_blank" rel="noopener">GitHub</a>
-      </p>
-      <p class="copyright">Built for the Quran Foundation Hackathon · MMXXVI</p>
+  <section class="edge row" id="prayer">
+    <div class="say">
+      <h2>An alarm that moves with the prayer</h2>
+      <p>Ten minutes after Fajr stays ten minutes after Fajr, all year. Your PC works the times out from the position of the sun, and your city never leaves it.</p>
+      <p>Please compare the times with your mosque before you rely on them.</p>
+      <p>It rings with water drops, birds or a knock on wood. There are no bells and no music.</p>
     </div>
-  </footer>
+    <div class="hang">
+      <div class="island still" data-look="kairouan" id="alarm">
+        <div class="skin"></div>
+        <div class="top"><b>Alarm</b></div>
+        <div class="chips five" id="prayers"></div>
+        <div class="between"><p class="clock" id="beside" aria-live="polite"></p><p class="stepper"><button type="button" class="s" aria-label="5 minutes earlier">−</button><button type="button" class="s" aria-label="5 minutes later">+</button></p></div>
+        <p class="soft" id="rings"></p>
+        <div class="between line"><span>Prayer times</span><span class="soft">Istanbul</span></div>
+        <div class="chips seven" id="days"></div>
+      </div>
+      <div class="year">
+        <label for="day">Slide through the year: <output id="day-name" for="day"></output></label>
+        <input type="range" id="day" min="0" max="364">
+      </div>
+    </div>
+  </section>
+
+  <section class="edge row" id="plan">
+    <div class="say">
+      <h2>Finish the Quran by a date</h2>
+      <p>Pick a day, or an Eid, and each reading takes its share. If you miss a day, the rest is spread over the days left.</p>
+      <p>There is no streak to lose and nobody to compete with.</p>
+    </div>
+    <div class="hang">
+      <div class="island still" data-look="mushaf" id="by">
+        <div class="skin"></div>
+        <div class="top"><b>Finish the Quran by</b></div>
+        <div class="between tall"><p class="date" id="date" aria-live="polite"></p>
+          <div><p class="stepper"><span>Week</span><button type="button" class="s" data-by="-7" aria-label="A week earlier">−</button><button type="button" class="s" data-by="7" aria-label="A week later">+</button></p>
+          <p class="stepper"><span>Day</span><button type="button" class="s" data-by="-1" aria-label="A day earlier">−</button><button type="button" class="s" data-by="1" aria-label="A day later">+</button></p></div></div>
+        <div class="chips four" id="goals"></div>
+        <p id="share"></p>
+        <p class="small">Eid buttons stop the day before, by the Umm al-Qura calendar.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="edge looks" id="looks">
+    <div class="row">
+      <div class="say"><h2>Five looks</h2><p>Press one and this page wears it too.</p><p id="about-look" aria-live="polite"></p></div>
+      <div class="tiles" id="tiles"></div>
+    </div>
+  </section>
+
+  <section class="edge row plain" id="try">
+    <div class="say">
+      <h2>Try it on your PC</h2>
+      <ol class="how">
+        <li><a href="https://github.com/0xNoramiya/wiqaya/releases/download/app-v0.1.0/wiqaya-windows.zip">Download the zip</a> and unpack it anywhere.</li>
+        <li>Open <b>wiqaya.exe</b>. Windows warns about it because it isn’t signed yet. Choose “More info”, then “Run anyway”.</li>
+        <li>Move the mouse to the top edge of your screen and press “Read now”, or keep working until it opens by itself.</li>
+      </ol>
+      <p>It runs on Windows 11. Windows 10 should work but hasn’t been tested. To remove it, turn off “Start with Windows” in Settings if you had turned it on, press Quit, and delete the file.</p>
+    </div>
+    <div class="facts">
+      <h3>What stays with you</h3>
+      <p>Your reflections, your city and your progress stay in a folder on your PC. There are no ads and no tracking. The app only contacts Quran.com, for the ayat and the recitations.</p>
+      <h3>What is still missing</h3>
+      <p>Signing in to Quran.com, to keep reflections there and to read what others shared on QuranReflect. It is built, and waits for approval by Quran Foundation.</p>
+      <h3>The Chrome extension</h3>
+      <p>Wiqaya began as a browser extension for the Quran Foundation Hackathon 2026. <a href="https://github.com/0xNoramiya/wiqaya/releases/tag/v1.0.0">It is still available.</a></p>
+    </div>
+  </section>
+</main>
+
+<footer class="edge">
+  <p>Quran data provided by <a href="https://quran.foundation">Quran Foundation</a>. Translation by M.A.S. Abdel Haleem, recitation by Mishari Rashid al-Afasy, word meanings from Quran.com. This page loads them from Quran.com when you open it.</p>
+  <p><a href="./privacy.html">Privacy</a><a href="./terms.html">Terms</a><a href="https://github.com/0xNoramiya/wiqaya">GitHub</a></p>
+</footer>
 
 </body>
 </html>

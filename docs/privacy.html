@@ -50,13 +50,25 @@
   <div class="container">
     <p class="crumbs"><a href="./">← Wiqaya</a></p>
     <h1>Privacy Policy <span class="arabic">وقاية</span></h1>
-    <p class="updated">Last updated: 2026-05-01</p>
+    <p class="updated">Last updated: 2026-12-25</p>
 
-    <p>Wiqaya is a Chrome extension built for the Quran Foundation Hackathon 2026. This page explains what data the extension touches, where it lives, and what we do <em>not</em> do with it.</p>
+    <p>Wiqaya is a Windows app and a Chrome extension. The extension was built for the Quran Foundation Hackathon 2026. This page explains what data they touch, where it lives, and what we do <em>not</em> do with it.</p>
 
     <div class="note">
-      <strong>Short version:</strong> Wiqaya stores everything locally in your browser. The only servers it talks to are the Quran Foundation APIs (for verses, recitations, and — if you sign in — your bookmarks and reading streaks). There is no analytics, no advertising, and no third-party tracking.
+      <strong>Short version:</strong> Wiqaya stores everything locally, on your PC or in your browser. The only servers it talks to are the Quran Foundation APIs (for verses, recitations, and — if you sign in — your bookmarks and reading streaks). There is no analytics, no advertising, and no third-party tracking.
     </div>
+
+    <h2>The Windows app</h2>
+    <p>Sections 1 to 6 below are about the Chrome extension. The Windows app is a separate program, and works like this:</p>
+    <ul>
+      <li>Your reflections, settings, city and reading progress are kept in <code>%LOCALAPPDATA%\Wiqaya</code> on your PC. They are not sent anywhere.</li>
+      <li>It contacts <code>api.quran.com</code> for ayat, translations, tafsir and word meanings, and <code>audio.qurancdn.com</code> for recitations. These requests say which ayat are being opened, and nothing about you. What it loads is kept for up to 7 days.</li>
+      <li>Prayer times are worked out on your PC. Your city is not sent anywhere.</li>
+      <li>To know when you have paused, it asks Windows how long ago a key or the mouse was last used. It also asks whether something fills the whole screen, so that it does not open over a film or a talk. It does not see what you type.</li>
+      <li>There is no account, no analytics and no advertising. When signing in to Quran.com arrives, this page will say what it sends.</li>
+      <li>To remove everything, delete the program and the folder above.</li>
+    </ul>
+    <p>The home page of this website also loads its ayat and recitation from those two addresses.</p>
 
     <h2>1. Data Wiqaya stores locally</h2>
     <p>The following is kept in <code>chrome.storage.local</code> on your device and never transmitted anywhere except as described below:</p>

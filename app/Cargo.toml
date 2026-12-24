@@ -1,0 +1,17 @@
+[workspace]
+resolver = "3"
+members = ["core", "wiqaya"]
+# `cargo test` on Linux runs the logic; the app itself only builds for Windows.
+default-members = ["core"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[profile.release]
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+panic = "abort"
+strip = true
