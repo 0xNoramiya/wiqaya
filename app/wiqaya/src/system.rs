@@ -11,6 +11,7 @@ use windows::Win32::Graphics::Dwm::{DWMWA_EXTENDED_FRAME_BOUNDS, DwmGetWindowAtt
 use windows::Win32::Graphics::Gdi::*;
 use windows::Win32::Security::Cryptography::*;
 use windows::Win32::System::DataExchange::*;
+use windows::Win32::System::LibraryLoader::GetModuleHandleW;
 use windows::Win32::System::Memory::*;
 use windows::Win32::System::Ole::CF_UNICODETEXT;
 use windows::Win32::System::Registry::*;
@@ -344,7 +345,13 @@ fn icon(hwnd: HWND) -> NOTIFYICONDATAW {
     NOTIFYICONDATAW { cbSize: size_of::<NOTIFYICONDATAW>() as u32, hWnd: hwnd, uID: 1, ..Default::default() }
 }
 
-pub fn show_icon(hwnd: HWND, image: HICON) {
+pub fn show_icon(hwnd: HWND) {
+    // Asked for by size, because Windows would otherwise shrink a larger one.
+    let image = unsafe {
+        let module: Option<HINSTANCE> = GetModuleHandleW(None).ok().map(Into::into);
+        let (w, h) = (GetSystemMetrics(SM_CXSMICON), GetSystemMetrics(SM_CYSMICON));
+        LoadImageW(module, PCWSTR(1 as _), IMAGE_ICON, w, h, LR_SHARED).map(|i| HICON(i.0)).unwrap_or_default()
+    };
     let mut data = icon(hwnd);
     data.uFlags = NIF_ICON | NIF_MESSAGE | NIF_TIP;
     data.uCallbackMessage = crate::WM_ICON;

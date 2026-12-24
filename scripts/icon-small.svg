@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- The same icon for 32 pixels and less, where the open middle of the flower would blur. -->
+  <g fill="#e6c675">
+    <rect x="19" y="19" width="90" height="90" rx="4"/>
+    <rect x="19" y="19" width="90" height="90" rx="4" transform="rotate(45 64 64)"/>
+  </g>
+  <g fill="#15244a" transform="translate(64 64) scale(45)">
+    <path d="M0 0C0.2739 -0.2 0.2739 -0.65 0 -1C-0.2739 -0.65 -0.2739 -0.2 0 0Z" transform="rotate(0)"/>
+    <path d="M0 0C0.2739 -0.2 0.2739 -0.65 0 -1C-0.2739 -0.65 -0.2739 -0.2 0 0Z" transform="rotate(45)"/>
+    <path d="M0 0C0.2739 -0.2 0.2739 -0.65 0 -1C-0.2739 -0.65 -0.2739 -0.2 0 0Z" transform="rotate(90)"/>
+    <path d="M0 0C0.2739 -0.2 0.2739 -0.65 0 -1C-0.2739 -0.65 -0.2739 -0.2 0 0Z" transform="rotate(135)"/>
+    <path d="M0 0C0.2739 -0.2 0.2739 -0.65 0 -1C-0.2739 -0.65 -0.2739 -0.2 0 0Z" transform="rotate(180)"/>
+    <path d="M0 0C0.2739 -0.2 0.2739 -0.65 0 -1C-0.2739 -0.65 -0.2739 -0.2 0 0Z" transform="rotate(225)"/>
+    <path d="M0 0C0.2739 -0.2 0.2739 -0.65 0 -1C-0.2739 -0.65 -0.2739 -0.2 0 0Z" transform="rotate(270)"/>
+    <path d="M0 0C0.2739 -0.2 0.2739 -0.65 0 -1C-0.2739 -0.65 -0.2739 -0.2 0 0Z" transform="rotate(315)"/>
+  </g>
+</svg>

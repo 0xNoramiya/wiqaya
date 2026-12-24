@@ -127,7 +127,7 @@ mod island {
             WINDOW.with(|w| *w.borrow_mut() = hwnd);
             with(App::frame);
             let _ = ShowWindow(hwnd, SW_SHOWNOACTIVATE);
-            system::show_icon(hwnd, icon);
+            system::show_icon(hwnd);
             let _ = WTSRegisterSessionNotification(hwnd, NOTIFY_FOR_THIS_SESSION);
             for event in [EVENT_SYSTEM_FOREGROUND, EVENT_SYSTEM_MOVESIZEEND, EVENT_SYSTEM_MINIMIZEEND] {
                 SetWinEventHook(event, event, None, Some(on_front), 0, 0, WINEVENT_OUTOFCONTEXT | WINEVENT_SKIPOWNPROCESS);
@@ -273,11 +273,10 @@ mod island {
                 true
             },
             // Explorer restarted, and the icon went with it.
-            _ if msg == TASKBAR_MADE.with(|m| *m) => unsafe {
-                let module: HINSTANCE = GetModuleHandleW(None).unwrap_or_default().into();
-                system::show_icon(hwnd, LoadIconW(Some(module), PCWSTR(1 as _)).unwrap_or_default());
+            _ if msg == TASKBAR_MADE.with(|m| *m) => {
+                system::show_icon(hwnd);
                 true
-            },
+            }
             _ => false,
         };
         if done { LRESULT(0) } else { unsafe { DefWindowProcW(hwnd, msg, wp, lp) } }

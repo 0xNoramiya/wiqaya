@@ -23,10 +23,10 @@ npx tsc --noEmit -p tsconfig.json --types chrome,vite/client
 
 That leaves 23 existing errors, mostly untyped `chrome.storage.local.get` results in the popup. Compare against that baseline rather than expecting zero.
 
-Icon regeneration (only when `scripts/icon.svg` changes):
+The icon of the extension, the website and the Windows app is drawn from `scripts/icon.svg`, and from `scripts/icon-small.svg` for 32 pixels and less. After changing either one:
 
 ```bash
-python3 scripts/generate-icons.py    # requires `cairosvg`, writes public/icons/icon-{16,48,128}.png
+uv run --with cairosvg --with pillow scripts/generate-icons.py
 ```
 
 ### Environment
